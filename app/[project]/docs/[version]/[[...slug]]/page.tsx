@@ -10,6 +10,19 @@ import { extractTitle, parseFrontmatter } from "@/lib/remote-content";
 import { getVersions, resolveVersion } from "@/lib/versions";
 import { useMDXComponents } from "../../../../../mdx-components";
 
+/**
+ * Escape `|` inside inline code in table rows. Markdown ends the cell there, so
+ * `--flag <a|b>` loses its second half and leaves an unclosed tag behind.
+ */
+function escapeTablePipes(markdown: string): string {
+  return markdown.replace(/^\s*\|.*$/gm, (row) =>
+    // Inline code opens and closes with the same number of backticks.
+    row.replace(/(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)/g, (code) =>
+      code.replace(/(?<!\\)\|/g, "\\|"),
+    ),
+  );
+}
+
 interface PageProps {
   params: Promise<{
     project: string;
@@ -286,16 +299,16 @@ export default async function DocPage({ params }: PageProps) {
 
   // Escape angle brackets followed by numbers (e.g., <100ms) to prevent MDX
   // from interpreting them as JSX elements (element names can't start with numbers)
-  const processedMdx = rawMdx.replace(/<(\d)/g, "&lt;$1");
+  const processedMdx = escapeTablePipes(rawMdx).replace(/<(\d)/g, "&lt;$1");
 
-  let compiledSource: Awaited<ReturnType<typeof compileMdx>>;
-  try {
-    const basePath = `/${projectId}/docs/${version}`;
-    compiledSource = await compileMdx(processedMdx, {
+  const basePath = `/${projectId}/docs/${version}`;
+  const compile = (format: "mdx" | "md") =>
+    compileMdx(processedMdx, {
       filePath,
       defaultShowCopyCode: true,
       codeHighlight: true,
       mdxOptions: {
+        format,
         remarkPlugins: [
           [
             remarkResolveRelativeLinks,
@@ -309,6 +322,10 @@ export default async function DocPage({ params }: PageProps) {
         ],
       },
     });
+
+  let compiledSource: Awaited<ReturnType<typeof compileMdx>>;
+  try {
+    compiledSource = await compile("mdx");
   } catch (error) {
     console.error(`\n${"=".repeat(60)}`);
     console.error(`MDX COMPILATION ERROR`);
@@ -329,7 +346,10 @@ export default async function DocPage({ params }: PageProps) {
     console.error(`Raw MDX preview (first 500 chars):`);
     console.error(rawMdx.slice(0, 500));
     console.error(`${"=".repeat(60)}\n`);
-    throw error;
+    // Release tags cannot be edited, so one stray `<` in a tagged .md file would
+    // block every deploy. Read it as plain Markdown, which has no JSX, instead.
+    if (!filePath.endsWith(".md")) throw error;
+    compiledSource = await compile("md");
   }
 
   // Evaluate the compiled MDX to get the content and metadata
