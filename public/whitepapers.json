@@ -1,18 +1,7 @@
 {
-  "generated_at": "2027-01-01T12:41:27.098Z",
-  "count": 10,
+  "generated_at": "2027-01-02T11:22:28.963Z",
+  "count": 7,
   "whitepapers": [
-    {
-      "slug": "nanobench",
-      "title": "NanoBench",
-      "description": "A provider-neutral benchmark for evaluating AI coding agents on real-world software engineering tasks.",
-      "proposer": "Ronak Raj",
-      "proposer_github": "RONAK-AI647",
-      "status": "Paused",
-      "review_opens": "2026-07-05",
-      "review_closes": "2026-08-04",
-      "sidebar_order": 1
-    },
     {
       "slug": "private-inference-proxy",
       "title": "Private Inference Proxy",
@@ -36,17 +25,6 @@
       "sidebar_order": 3
     },
     {
-      "slug": "docs-forest",
-      "title": "DocsForest",
-      "description": "A working whitepaper for a Nanocoder driven workflow that runs weekly across the collective's repositories, checks the documentation in each repo against the actual functionality, and raises an issue on the repo when the two have drifted",
-      "proposer": "Will Lamerton",
-      "proposer_github": "will-lamerton",
-      "status": "Paused",
-      "review_opens": "2026-05-22",
-      "review_closes": "2026-06-21",
-      "sidebar_order": 5
-    },
-    {
       "slug": "scriptura",
       "title": "Scriptura",
       "description": "A working whitepaper for an open source, local-first AI code editor that replaces the proprietary editing and agent experience of Cursor with a model-agnostic, privacy-respecting shell built on open tooling",
@@ -67,15 +45,6 @@
       "review_opens": "2026-08-19",
       "review_closes": "2026-11-03",
       "sidebar_order": 8
-    },
-    {
-      "slug": "sentinel",
-      "title": "Sentinel",
-      "description": "A whitepaper for an installable, local-first workflow that runs continuous, configurable security and code audits across an organisation's repositories and files what it finds as issues.",
-      "proposer": "Will Lamerton",
-      "proposer_github": "will-lamerton",
-      "status": "Shipped",
-      "sidebar_order": 9
     },
     {
       "slug": "agent-witness",
